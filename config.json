@@ -1,0 +1,25 @@
+{
+    "defaultmodel": "deepseek-chat",
+    "models": {
+        "deepseek-chat": {
+            "url": "https://api.deepseek.com",
+            "api-key": "sk-f05deca75da6498381fcfc1670be0e9c"
+        },
+        "claude": {
+            "url": "",
+            "api-key": ""
+        },
+        "gpt": {
+            "url": "",
+            "api-key": ""
+        },
+        "minimax": {
+            "url": "",
+            "api-key": ""
+        }
+    },
+    "webhook": {
+        "hook1": "/hook1",
+        "hook2": "/hook2"
+    }
+}
