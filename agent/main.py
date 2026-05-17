@@ -1,11 +1,11 @@
 import openai
 import re
-import init
-import os
+from agent import init
 import uuid
 import json
-from tools import system_tools
-from functions import function
+from agent.tools import system_tools
+from agent.functions import function
+
 
 # ============================================
 # 配置（选择API Key和模型）
@@ -92,7 +92,7 @@ if __name__ == "__main__":
         api_key=config["models"][model]["api-key"],  # 替换为你的API Key
         base_url=config["models"][model]["url"]  # 默认用DeepSeek，可换其他兼容接口
     )
-    mgr=function.SessionManager()
+    mgr= function.SessionManager()
     new_id = str(uuid.uuid4())
     mgr.create(session_id=new_id)
 

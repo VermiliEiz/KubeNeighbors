@@ -1,8 +1,6 @@
 import questionary
-import readline
 import uuid
-import sessions
-from sessions.session_config import SessionManager
+
 
 class func_choice:
     def __init__(self,session_manager):

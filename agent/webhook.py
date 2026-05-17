@@ -1,6 +1,6 @@
 from fastapi import FastAPI, Request
 import uvicorn
-from main import config
+from agent.main import config
 webhook = FastAPI()
 def hook_on():
     uvicorn.run(webhook, host="0.0.0.0", port=8000)

@@ -1,0 +1,15 @@
+services:
+  python-3.12:
+    image: python:3.12
+    working_dir: /root/ops_agent
+    user: root
+    volumes:
+      - ./agent:/root/ops_agent
+      - pip-cache:/root/.cache/pip
+    environment:
+      - TZ=Asia/Shanghai
+    command: python main.py
+
+volumes:
+  pip-cache:
+
