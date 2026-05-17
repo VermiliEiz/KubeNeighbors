@@ -1,6 +1,6 @@
 import openai
 import re
-from . import init
+import init
 import uuid
 import json
 from tools import system_tools
