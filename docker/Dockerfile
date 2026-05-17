@@ -9,5 +9,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 # 复制项目代码
 COPY . .
 
+WORKDIR /root/ops_agent/agent
+
 # 启动命令
 CMD ["python", "main.py"]
