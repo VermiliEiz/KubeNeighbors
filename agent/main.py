@@ -5,6 +5,7 @@ import uuid
 import json
 from tools import system_tools
 from functions import function
+from sessions import session_config
 
 
 # ============================================
@@ -92,7 +93,7 @@ if __name__ == "__main__":
         api_key=config["models"][model]["api-key"],  # 替换为你的API Key
         base_url=config["models"][model]["url"]  # 默认用DeepSeek，可换其他兼容接口
     )
-    mgr= function.SessionManager()
+    mgr= session_config.SessionManager()
     new_id = str(uuid.uuid4())
     mgr.create(session_id=new_id)
 
