@@ -1,10 +1,10 @@
 import openai
 import re
-from agent import init
+from . import init
 import uuid
 import json
-from agent.tools import system_tools
-from agent.functions import function
+from tools import system_tools
+from functions import function
 
 
 # ============================================
