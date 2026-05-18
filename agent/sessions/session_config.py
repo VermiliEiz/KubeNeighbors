@@ -25,8 +25,7 @@ class SessionManager:
                 self.sessions = json.load(f)
 
     def _save(self):
-        """保存会话到文件"""
-        with open(self.save_path, 'w', encoding='utf-8') as f:
+        with open(self.meta_path, 'w', encoding='utf-8') as f:
             json.dump(self.sessions, f, ensure_ascii=False, indent=2)
 
     def create(self, session_id, name=None):
