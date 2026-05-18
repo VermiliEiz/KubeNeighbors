@@ -82,12 +82,7 @@ class SessionManager:
         for sid, meta in self.sessions.items():
             mark = " ←当前" if sid == self.current_session_id else ""
             print(f"{sid}（{meta['name']}）{mark}")
-            result.append({
-                "session_id": sid,
-                "name": meta["name"],
-                "date": meta["created_time"],
-                "is_current": sid == self.current_session_id
-            })
+            result.append(sid)
         return result
 
     def delete(self, session_id):
