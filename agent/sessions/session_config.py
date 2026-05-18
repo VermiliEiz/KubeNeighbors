@@ -19,11 +19,13 @@ class SessionManager:
         self.current_session_id = None
         self._load()
 
+    #加载 session.json 元数据
     def _load(self):
         if os.path.exists(self.meta_path):
             with open(self.meta_path, 'r', encoding='utf-8') as f:
                 self.sessions = json.load(f)
 
+    #保存 session.json 元数据
     def _save(self):
         with open(self.meta_path, 'w', encoding='utf-8') as f:
             json.dump(self.sessions, f, ensure_ascii=False, indent=2)
@@ -83,7 +85,7 @@ class SessionManager:
             result.append({
                 "session_id": sid,
                 "name": meta["name"],
-                "date": meta["created_at"],
+                "date": meta["created_time"],
                 "is_current": sid == self.current_session_id
             })
         return result
