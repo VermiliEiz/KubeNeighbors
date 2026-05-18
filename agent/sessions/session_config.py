@@ -12,32 +12,38 @@ class SessionManager:
 
     def __init__(self):
         current_dir = os.path.dirname(os.path.abspath(__file__))
-        self.save_path = os.path.join(str(current_dir), "sessions.json")
-        self.sessions = {}
+        self.session_dir = os.path.join(current_dir, "session_message")  # 改成目录
+        os.makedirs(self.session_dir, exist_ok=True)
+        self.meta_path = os.path.join(self.session_dir, "sessions.json")  # 元数据文件
+        self.sessions = {}  # 只存元数据: {id: {name, created_time}}
         self.current_session_id = None
-
-        # 启动时加载之前保存的会话
         self._load()
 
     def _load(self):
-        """从文件恢复会话"""
-        if os.path.exists(self.save_path):
-            with open(self.save_path, 'r', encoding='utf-8') as f:
+        if os.path.exists(self.meta_path):
+            with open(self.meta_path, 'r', encoding='utf-8') as f:
                 self.sessions = json.load(f)
-            print(f"已加载 {len(self.sessions)} 个会话")
 
     def _save(self):
         """保存会话到文件"""
         with open(self.save_path, 'w', encoding='utf-8') as f:
             json.dump(self.sessions, f, ensure_ascii=False, indent=2)
 
-    def create(self, session_id):
-        """创建新会话"""
+    def create(self, session_id, name=None):
         if session_id in self.sessions:
             print(f"会话 {session_id} 已存在")
             return
-        self.sessions[session_id] = ["date: "+datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")]
+        now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        self.sessions[session_id] = {
+            "name": name or f"会话 {session_id[:8]}",
+            "created_time": now
+        }
         self.current_session_id = session_id
+        # 写入初始消息（日期标记，可选）
+        jsonl_path = os.path.join(self.session_dir, f"{session_id}.jsonl")
+        with open(jsonl_path, 'w', encoding='utf-8') as f:
+            f.write(json.dumps({"role": "system", "content": f"date: {now}"}) + "\n")
+        self._save()
         print(f"创建会话：{session_id}")
 
     def switch(self, session_id):
@@ -49,36 +55,47 @@ class SessionManager:
             print(f"会话 {session_id} 不存在")
 
     def add_message(self, role, content, session_id=None):
-        """向指定会话添加消息，默认添加到当前会话"""
         sid = session_id or self.current_session_id
         if sid not in self.sessions:
             print(f"会话 {sid} 不存在")
             return
-        self.sessions[sid].append({"role": role, "content": content})
+        jsonl_path = os.path.join(self.session_dir, f"{sid}.jsonl")
+        with open(jsonl_path, 'a', encoding='utf-8') as f:
+            f.write(json.dumps({"role": role, "content": content}) + "\n")
 
     def get_history(self, session_id=None):
-        """获取会话历史"""
         sid = session_id or self.current_session_id
-        return self.sessions.get(sid, [])
+        jsonl_path = os.path.join(self.session_dir, f"{sid}.jsonl")
+        if not os.path.exists(jsonl_path):
+            return []
+        messages = []
+        with open(jsonl_path, 'r', encoding='utf-8') as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    messages.append(json.loads(line))
+        return messages
 
     def list_all(self):
-        """列出所有会话"""
-        result=[]
-        for sid, msgs in self.sessions.items():
+        result = []
+        for sid, meta in self.sessions.items():
             mark = " ←当前" if sid == self.current_session_id else ""
-            print(f"{sid}（{len(msgs)-1}条）{mark}")
+            print(f"{sid}（{meta['name']}）{mark}")
             result.append({
                 "session_id": sid,
-                "date": msgs[0],
-                "message_count": len(msgs)-1,
+                "name": meta["name"],
+                "date": meta["created_at"],
                 "is_current": sid == self.current_session_id
             })
         return result
 
     def delete(self, session_id):
-        """删除会话"""
         if session_id in self.sessions:
             del self.sessions[session_id]
+            jsonl_path = os.path.join(self.session_dir, f"{session_id}.jsonl")
+            if os.path.exists(jsonl_path):
+                os.remove(jsonl_path)
             if self.current_session_id == session_id:
                 self.current_session_id = None
+            self._save()
             print(f"已删除：{session_id}")

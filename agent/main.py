@@ -111,5 +111,5 @@ if __name__ == "__main__":
         mgr.add_message("user", user_input)
         response = run_agent(mgr.get_history())
         mgr.add_message("assistant", response)
-        mgr._save()
+        mgr.add_message("assistant", response)
         print(f"🤖 Agent: {response}\n")
