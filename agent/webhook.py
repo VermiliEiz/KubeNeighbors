@@ -3,7 +3,7 @@ import uvicorn
 from agent.main import config
 webhook = FastAPI()
 def hook_on():
-    uvicorn.run(webhook, host="0.0.0.0", port=8000)
+    uvicorn.run(webhook, host="0.0.0.0", port=8008)
 
 @webhook.post(config["webhook"]["hook1"])  # 这就是你的 webhook 地址
 async def hook(request: Request):

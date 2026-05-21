@@ -6,6 +6,7 @@ import json
 from tools import system_tools
 from functions import function
 from sessions import session_config
+from webhook import hook_on
 
 
 # ============================================
@@ -86,7 +87,7 @@ def run_agent(history):
 # 5. 交互界面（命令行对话）
 # ============================================
 if __name__ == "__main__":
-
+    hook_on()
     init.agent_init()
     model = config["defaultmodel"]
     client = openai.OpenAI(
