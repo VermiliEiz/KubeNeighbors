@@ -1,12 +1,13 @@
 import openai
+from fastapi import FastAPI
 import re
+import uvicorn
 import init
 import uuid
 import json
 from tools import system_tools
 from functions import function
 from sessions import session_config
-from webhook import hook_on
 
 
 # ============================================
@@ -19,6 +20,7 @@ def load_config():
 config = load_config()
 MAX_ITER = 10  # 最大思考步数，防止死循环
 
+webhook = FastAPI()
 
 # ============================================
 #  LLM 调用封装
@@ -87,9 +89,14 @@ def run_agent(history):
 # 5. 交互界面（命令行对话）
 # ============================================
 if __name__ == "__main__":
-    hook_on()
-    init.agent_init()
-    model = config["defaultmodel"]
+    #开启webhook接口
+    uvicorn.run(webhook, host="0.0.0.0", port=8008)
+    #初始化模型
+    first_model=init.agent_init()
+    if first_model:
+        model=first_model
+    else:
+        model = config["default_model"]
     client = openai.OpenAI(
         api_key=config["models"][model]["api-key"],  # 替换为你的API Key
         base_url=config["models"][model]["url"]  # 默认用DeepSeek，可换其他兼容接口

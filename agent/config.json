@@ -1,5 +1,5 @@
 {
-    "defaultmodel": "deepseek-chat",
+    "default_model": "deepseek-chat",
     "models": {
         "deepseek-chat": {
             "url": "https://api.deepseek.com",
