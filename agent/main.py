@@ -5,6 +5,7 @@ import uvicorn
 import init
 import uuid
 import json
+import threading
 from tools import system_tools
 from functions import function
 from sessions import session_config
@@ -89,8 +90,9 @@ def run_agent(history):
 # 5. 交互界面（命令行对话）
 # ============================================
 if __name__ == "__main__":
-    #开启webhook接口
-    uvicorn.run(webhook, host="0.0.0.0", port=8008)
+    # 后台线程启动 webhook，不阻塞 CLI
+    t = threading.Thread(target=uvicorn.run, args=(webhook,), kwargs={"host": "0.0.0.0", "port": 8008, "log_level": "info"}, daemon=True)
+    t.start()
     #初始化模型
     first_model=init.agent_init()
     if first_model:
@@ -105,7 +107,7 @@ if __name__ == "__main__":
     new_id = str(uuid.uuid4())
     mgr.create(session_id=new_id)
 
-    print("🤖 Mini Agent 已就绪 (输入 'quit' 退出)\n")
+    print("🤖 KubeNeighbors 已就绪 (输入 '/quit' 退出)\n默认api接口位于0.0.0.0:8008\n")
     while True:
         user_input = input("👤 你: ")
 
