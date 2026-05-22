@@ -40,3 +40,6 @@
 
   说白了：你写的是一个单机单用户的 ReAct 最小原型，OpenClaw 是一个生产级的多渠道多 Agent 基础设施。如果你想把你的项目做成 OpenClaw
   那样，需要加：多渠道接入层、多 Agent 路由、沙箱隔离、技能插件系统。
+
+alertmanager告警数据json
+ 收到数据: {'receiver': 'agent-test', 'status': 'firing', 'alerts': [{'status': 'firing', 'labels': {'alertname': 'HighNodeCpu', 'instance': 'master2:9100', 'metric_type': 'aggregation', 'severity': 'warning'}, 'annotations': {'console': 'This is a Test', 'summary': 'High Node CPU for 1 hour'}, 'startsAt': '2026-05-22T07:23:01.092Z', 'endsAt': '0001-01-01T00:00:00Z', 'generatorURL': 'http://master1:9090/graph?g0.expr=instance%3Anode_cpu%3Aavg_rate1m+%3E+10&g0.tab=1', 'fingerprint': 'bd49c7ca27f88b29'}], 'groupLabels': {'alertname': 'HighNodeCpu'}, 'commonLabels': {'alertname': 'HighNodeCpu', 'instance': 'master2:9100', 'metric_type': 'aggregation', 'severity': 'warning'}, 'commonAnnotations': {'console': 'This is a Test', 'summary': 'High Node CPU for 1 hour'}, 'externalURL': 'http://master1:9093', 'version': '4', 'groupKey': '{}:{alertname="HighNodeCpu"}'}

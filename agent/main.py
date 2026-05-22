@@ -84,6 +84,7 @@ def run_agent(history):
 # 5. 交互界面（命令行对话）
 # ============================================
 if __name__ == "__main__":
+    hook_on()
     #初始化模型
     first_model=init.agent_init()
     if first_model:
@@ -97,7 +98,7 @@ if __name__ == "__main__":
     mgr= session_config.SessionManager()
     new_id = str(uuid.uuid4())
     mgr.create(session_id=new_id)
-    hook_on()
+
     print("🤖 KubeNeighbors 已就绪 (输入 '/quit' 退出)\n默认api接口位于0.0.0.0:8008\n")
     while True:
         user_input = input("👤 你: ")

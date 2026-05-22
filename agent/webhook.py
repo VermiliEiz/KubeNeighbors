@@ -14,5 +14,21 @@ def hook_on():
 @webhook.post(configs["webhook"]["hook1"])  # 这就是你的 webhook 地址
 async def hook(request: Request):
     data = await request.json()  # 拿到对方发的数据
-    print(f"收到数据: {data}")
+    info = {
+        'status': data['status'],                           #告警状态
+        'alertname': data['groupLabels']['alertname'],      #告警规则名
+        'fingerprint': data['alerts'][0]['fingerprint'],    #告警唯一指纹标识
+        'instance': data['commonLabels']['instance'],       #目标实例信息
+        'severity': data['commonLabels']['severity'],       #严重级别
+        'starts_at': data['alerts'][0]['startsAt'],         #告警首次触发时间
+        'ends_at': data['alerts'][0]['endsAt']              #告警结束时间
+    }
+
+    # 分离主机和端口
+    if ':' in info['instance']:
+        info['host'] = info['instance'].split(':')[0]
+        info['port'] = info['instance'].split(':')[1]
+
+    for key, value in info.items():
+        print(f'{key}: {value}')
     return {"status": "ok", "msg": "收到了"}
