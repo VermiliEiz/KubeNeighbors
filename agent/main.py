@@ -1,11 +1,11 @@
 import openai
-from fastapi import FastAPI
+from config.config import configs
 import re
-import uvicorn
+
 import init
 import uuid
 import json
-import threading
+
 from tools import system_tools
 from functions import function
 from sessions import session_config
@@ -14,14 +14,8 @@ from sessions import session_config
 # ============================================
 # 配置（选择API Key和模型）
 # ============================================
-def load_config():
-    with open("config.json", "r", encoding="utf-8") as f:
-        return json.load(f)
 
-config = load_config()
 MAX_ITER = 10  # 最大思考步数，防止死循环
-
-webhook = FastAPI()
 
 # ============================================
 #  LLM 调用封装
@@ -90,18 +84,16 @@ def run_agent(history):
 # 5. 交互界面（命令行对话）
 # ============================================
 if __name__ == "__main__":
-    # 后台线程启动 webhook，不阻塞 CLI
-    t = threading.Thread(target=uvicorn.run, args=(webhook,), kwargs={"host": "0.0.0.0", "port": 8008, "log_level": "info"}, daemon=True)
-    t.start()
+
     #初始化模型
     first_model=init.agent_init()
     if first_model:
         model=first_model
     else:
-        model = config["default_model"]
+        model = configs["default_model"]
     client = openai.OpenAI(
-        api_key=config["models"][model]["api-key"],  # 替换为你的API Key
-        base_url=config["models"][model]["url"]  # 默认用DeepSeek，可换其他兼容接口
+        api_key=configs["models"][model]["api-key"],  # 替换为你的API Key
+        base_url=configs["models"][model]["url"]  # 默认用DeepSeek，可换其他兼容接口
     )
     mgr= session_config.SessionManager()
     new_id = str(uuid.uuid4())

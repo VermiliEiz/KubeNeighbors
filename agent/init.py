@@ -14,7 +14,7 @@ model_list=[
     ]
 
 def agent_init():
-    with open("config.json", 'r', encoding='utf-8') as f:
+    with open("config/config.json", 'r', encoding='utf-8') as f:
         api_keys = json.load(f)
         if not any([info["api-key"] for info in api_keys["models"].values()]):
             select_model=questionary.select(
@@ -24,7 +24,7 @@ def agent_init():
             print(f"已选择{select_model}\n")
             apikey=input("请输入apikey:")
             api_keys["models"][select_model]["api-key"] = apikey
-            with open("config.json", 'w', encoding='utf-8') as f:
+            with open("config/config.json", 'w', encoding='utf-8') as f:
                 json.dump(api_keys, f, ensure_ascii=False, indent=4)
 
             return select_model
