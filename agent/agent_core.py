@@ -1,4 +1,5 @@
 import openai
+import json
 import re
 from config.config import configs
 import init
@@ -10,11 +11,20 @@ from tools import system_tools
 
 # 首次运行交互式选模型，否则用默认
 first_model = init.agent_init()
-model = first_model if first_model else configs["default_model"]
-client = openai.OpenAI(
-    api_key=configs["models"][model]["api-key"],
-    base_url=configs["models"][model]["url"]
-)
+
+if first_model:
+    # agent_init 刚写入了新 api-key，用 json 重新读取
+    with open("config/config.json") as f:
+        fresh_cfg = json.load(f)
+    model = first_model
+    api_key = fresh_cfg["models"][model]["api-key"]
+    base_url = fresh_cfg["models"][model]["url"]
+else:
+    model = configs["default_model"]
+    api_key = configs["models"][model]["api-key"]
+    base_url = configs["models"][model]["url"]
+
+client = openai.OpenAI(api_key=api_key, base_url=base_url)
 
 
 def call_llm(messages):
