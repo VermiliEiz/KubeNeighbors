@@ -25,7 +25,7 @@
     "ssh": {
         "hosts": {
             "node1": {
-                "hostname": "192.168.153.191",
+                "hostname": "192.168.153.161",
                 "port": 22,
                 "username": "root",
                 "password": "Zhc83592381~",
