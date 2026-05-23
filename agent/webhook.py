@@ -1,4 +1,3 @@
-from fastapi import Request
 from config.config import configs
 import threading
 import uvicorn
@@ -29,5 +28,17 @@ async def alert_receive(request: Request):
         info['host'] = info['instance'].split(':')[0]
         info['port'] = info['instance'].split(':')[1]
 
-    for key, value in info.items():
-        print(f'{key}: {value}')
+    #for key, value in info.items():
+        #print(f'{key}: {value}')
+    if info["status"] == "firing":
+        alert_message=(f"收到k8s集群告警!请立即调用相关工具修复，"
+                       f"告警状态status：{info['host']}，"
+                       f"告警规则名alertname：{info['alertname']},"
+                       f"目标实例信息instance：{info['fingerprint']},"
+                       f"严重级别severity{info['instance']},"
+                       f"告警触发时间starts_at{info['starts_at']}")
+
+    elif info["status"] == "resolved":
+        alert_message=(f"收到k8s集群告警修复通知，结束时间为{info['ends_at']}")
+
+    print(alert_message)
