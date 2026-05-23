@@ -5,15 +5,9 @@ from webhook import hook_on
 import init
 import uuid
 import json
-
 from tools import system_tools
 from functions import function
 from sessions import session_config
-
-
-# ============================================
-# 配置（选择API Key和模型）
-# ============================================
 
 MAX_ITER = 10  # 最大思考步数，防止死循环
 
@@ -32,10 +26,21 @@ def call_llm(messages):
 # ============================================
 # 4. ReAct 循环 —— Agent 的“大脑”
 # ============================================
-SYSTEM_PROMPT = """你是一个有行动能力的AI助手。你可以使用以下工具：
+SYSTEM_PROMPT = """你是一个集群运维 AI 助手，负责根据告警信息自动修复 Kubernetes 集群问题。
+
+你可以使用以下工具：
 
 1. read_file(filepath) - 读取指定路径的文件内容
-2. run_command(command) - 在终端执行命令
+2. run_command(command) - 在终端执行任何 shell 命令
+3. ssh_execute(params) - 在远程主机上通过 SSH 执行命令
+   参数格式: <主机名> <命令>
+   主机名对应 config.json 中 ssh.hosts 下配置的主机
+   示例: node1 kubectl get pods
+         node1 df -h
+
+工具调用规则：
+- 优先使用专用工具（如 kubectl_restart），避免直接用 run_command 执行 kubectl
+- 先用 kubectl describe / kubectl logs 等命令诊断，确认问题后再执行修复
 
 当你需要使用工具时，请严格按以下格式回复：
 <tool>工具名称</tool>

@@ -21,5 +21,17 @@
     "webhook": {
         "hook1": "/hook1",
         "hook2": "/hook2"
+    },
+    "ssh": {
+        "hosts": {
+            "node1": {
+                "hostname": "192.168.153.191",
+                "port": 22,
+                "username": "root",
+                "password": "Zhc83592381~",
+                "key_file": ""
+            }
+        },
+        "default_timeout": 30
     }
 }

@@ -2,3 +2,5 @@ openai
 fastapi
 uvicorn
 questionary
+urllib3
+paramiko

@@ -12,12 +12,12 @@ def hook_on():
     t.start()
 
 @webhook.post(configs["webhook"]["hook1"])  # 这就是你的 webhook 地址
-async def hook(request: Request):
+async def alert_receive(request: Request):
     data = await request.json()  # 拿到对方发的数据
     info = {
         'status': data['status'],                           #告警状态
         'alertname': data['groupLabels']['alertname'],      #告警规则名
-        'fingerprint': data['alerts'][0]['fingerprint'],    #告警唯一指纹标识
+        'fingerprint': data['alerts'][0]['fingerprint'],    #告警唯一指纹标识，主要取决于：①告警名称：alertname ②实例标签：instance ③其他自定义标签：severity、metric_type 等，但不包括：annotations、startsAt、endsAt 等动态信息
         'instance': data['commonLabels']['instance'],       #目标实例信息
         'severity': data['commonLabels']['severity'],       #严重级别
         'starts_at': data['alerts'][0]['startsAt'],         #告警首次触发时间
@@ -31,4 +31,3 @@ async def hook(request: Request):
 
     for key, value in info.items():
         print(f'{key}: {value}')
-    return {"status": "ok", "msg": "收到了"}
