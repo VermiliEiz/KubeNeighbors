@@ -32,10 +32,10 @@ async def alert_receive(request: Request):
         #print(f'{key}: {value}')
     if info["status"] == "firing":
         alert_message=(f"收到k8s集群告警!请立即调用相关工具修复，"
-                       f"告警状态status：{info['host']}，"
+                       f"告警状态status：{info['status']}，"
                        f"告警规则名alertname：{info['alertname']},"
-                       f"目标实例信息instance：{info['fingerprint']},"
-                       f"严重级别severity{info['instance']},"
+                       f"目标实例信息instance：{info['instance']},"
+                       f"严重级别severity{info['severity']},"
                        f"告警触发时间starts_at{info['starts_at']}")
 
     elif info["status"] == "resolved":
