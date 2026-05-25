@@ -3,7 +3,7 @@
     "models": {
         "deepseek-chat": {
             "url": "https://api.deepseek.com",
-            "api-key": ""
+            "api-key": "sk-f05deca75da6498381fcfc1670be0e9c"
         },
         "claude": {
             "url": "",

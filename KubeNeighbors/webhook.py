@@ -29,16 +29,17 @@ def _alert_loop():
 
     while True:
         alert = get_next_alert(timeout=5)
-        if alert["status"] == "firing":
-            print(f"\n🚨 收到告警信息,正在尝试修复")
-            try:
-                history = [{"role": "user", "content": alert["message"]}]
-                result = run_agent(history)
-                print(f"✅ Agent 已尝试修复: {result[:200]}...")
-            except Exception as e:
-                print(f"❌ Agent 处理告警失败: {e}")
-        elif alert["status"] == "resolved":
-            print("修复成功")
+        if alert:
+            if  alert.get("status") == "firing":
+                print(f"\n🚨 收到告警信息,正在尝试修复")
+                try:
+                    history = [{"role": "user", "content": alert["message"]}]
+                    result = run_agent(history)
+                    print(f"✅ Agent 已尝试修复: {result[:200]}...")
+                except Exception as e:
+                    print(f"❌ Agent 处理告警失败: {e}")
+            elif alert["status"] == "resolved":
+                print("修复成功")
 
 
 @webhook.post(configs["webhook"]["hook1"])
