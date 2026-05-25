@@ -18,6 +18,11 @@
             "api-key": ""
         }
     },
+    "embedding": {
+        "url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        "api-key": "sk-d1fc163c757f45f79424ee6601f8faf1",
+        "model": "text-embedding-v4"
+    },
     "webhook": {
         "hook1": "/hook1",
         "hook2": "/hook2"

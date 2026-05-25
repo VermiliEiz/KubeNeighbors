@@ -6,7 +6,7 @@ services:
     working_dir: /root/ops_agent
     user: root
     volumes:
-      - ./agent:/root/ops_agent
+      - ./KubeNeighbors:/root/ops_agent
       - pip-cache:/root/.cache/pip
     environment:
       - TZ=Asia/Shanghai

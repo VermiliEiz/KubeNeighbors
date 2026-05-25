@@ -29,14 +29,16 @@ def _alert_loop():
 
     while True:
         alert = get_next_alert(timeout=5)
-        if alert:
-            print(f"\n🚨 收到告警，启动 Agent 自动修复...")
+        if alert["status"] == "firing":
+            print(f"\n🚨 收到告警信息,正在尝试修复")
             try:
-                history = [{"role": "user", "content": alert}]
+                history = [{"role": "user", "content": alert["message"]}]
                 result = run_agent(history)
-                print(f"✅ Agent 处理完成: {result[:200]}...")
+                print(f"✅ Agent 已尝试修复: {result[:200]}...")
             except Exception as e:
                 print(f"❌ Agent 处理告警失败: {e}")
+        elif alert["status"] == "resolved":
+            print("修复成功")
 
 
 @webhook.post(configs["webhook"]["hook1"])
@@ -57,22 +59,22 @@ async def alert_receive(request: Request):
         info["port"] = info["instance"].split(":")[1]
 
     if info["status"] == "firing":
-        alert_message = (
-            f"收到k8s集群告警!请立即调用相关工具修复，"
+        alert_message = {"message":
+            f"收到k8s集群告警!请立即排查问题并调用相关工具修复，"
             f"告警状态status：{info['status']}，"
             f"告警规则名alertname：{info['alertname']},"
             f"告警节点：{info['host']},"
             f"严重级别severity：{info['severity']},"
-            f"告警触发时间starts_at：{info['starts_at']}"
-        )
+            f"告警触发时间starts_at：{info['starts_at']}",
+            "status": info["status"]
+        }
         alert_queue.put(alert_message)
     elif info["status"] == "resolved":
-        alert_message = (
-            f"收到k8s集群告警修复通知，结束时间为{info['ends_at']}"
-        )
+        alert_message = {
+            "message":f"收到k8s集群告警修复通知，结束时间为{info['ends_at']}",
+            "status": info["status"]
+        }
         alert_queue.put(alert_message)
-
-    return {"status": "received"}
 
 
 def get_next_alert(timeout=1):
