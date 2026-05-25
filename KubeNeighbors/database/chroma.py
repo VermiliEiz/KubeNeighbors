@@ -256,29 +256,3 @@ class ChromaStore:
             "persist_dir": self.persist_dir,
         }
 
-
-# ==================== 快速测试 ====================
-if __name__ == "__main__":
-    store = ChromaStore(persist_dir="./test_chroma")
-
-    # 创建会话
-    sid = store.create_session(name="测试对话")
-
-    # 写入几条消息
-    store.add_message(sid, "user", "k8s 节点磁盘使用率超过 90%，怎么处理？")
-    store.add_message(sid, "assistant", "建议先排查大文件，使用 df -h 和 du -sh /* 定位。")
-    store.add_message(sid, "user", "如何清理旧的容器日志？")
-    store.add_message(sid, "assistant", "kubectl logs --tail=0 可以截断，或者直接清理 /var/log/containers/")
-
-    # 查看历史
-    print("\n=== 对话历史 ===")
-    for msg in store.get_history(sid):
-        print(f"  [{msg['role']}] {msg['content'][:50]}...")
-
-    # 向量检索
-    print("\n=== 搜索「磁盘」相关 ===")
-    for hit in store.search_messages("磁盘"):
-        print(f"  ({hit['score']:.2f}) [{hit['metadata']['role']}] {hit['content'][:50]}")
-
-    print("\n=== 统计 ===")
-    print(store.get_collection_stats())
