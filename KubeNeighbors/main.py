@@ -21,7 +21,7 @@ MEMORY_EXTRACTION_PROMPT = """从以下对话中提取需要长期记住的关�
 - 只输出 JSON，不要输出任何其他文字
 
 格式：
-[{"content": "事实内容", "category": "preference|personal|fact"}]
+[{{"content": "事实内容", "category": "preference|personal|fact"}}]
 
 对话：
 用户: {user_input}
