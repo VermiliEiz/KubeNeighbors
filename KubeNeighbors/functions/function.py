@@ -40,8 +40,7 @@ class func_choice:
         op = questionary.select("功能选择", choices=operation_list).ask()
 
         if op == "new":
-            new_id = str(uuid.uuid4())
-            self.store.create_session(session_id=new_id)
+            new_id=self.store.create_session()
             return new_id
 
         elif op == "switch":
