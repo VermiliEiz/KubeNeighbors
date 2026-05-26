@@ -1,16 +1,75 @@
+import json
+import re
+
 from agent_core import run_agent, call_llm
 from config.config import configs
 from webhook import hook_on
 import init
 from database.chroma import ChromaStore
+from database.memory import LongTermMemory
 from functions import function
+
+# ============================================
+#  长期记忆 — 提取 Prompt
+# ============================================
+
+MEMORY_EXTRACTION_PROMPT = """从以下对话中提取需要长期记住的关于用户的事实信息。
+
+只提取明确表达的、独立于当前会话的事实（如用户的偏好、个人信息、重要决定等）。
+如果没有任何值得长期记住的信息，返回空数组 []。
+
+必须以 JSON 格式返回，严格按以下格式：
+[{"content": "事实内容", "category": "preference|personal|fact"}]
+
+对话：
+用户: {user_input}
+助手: {agent_response}
+"""
+
+
+def extract_memories(user_input: str, agent_response: str) -> list:
+    """从单轮对话中提取需要长期记住的事实"""
+    try:
+        reply = call_llm([
+            {"role": "system", "content": "你是一个信息提取器，只输出 JSON。"},
+            {"role": "user", "content": MEMORY_EXTRACTION_PROMPT.format(
+                user_input=user_input[:500], agent_response=agent_response[:500]
+            )},
+        ])
+        json_match = re.search(r'\[.*?\]', reply, re.DOTALL)
+        if json_match:
+            facts = json.loads(json_match.group(0))
+            return facts if isinstance(facts, list) else []
+        return []
+    except Exception as e:
+        print(f"[记忆提取失败] {e}")
+        return []
+
+
+def build_memory_context(memories: list) -> str:
+    """将记忆列表构建为 system prompt 文本"""
+    if not memories:
+        return ""
+    lines = "\n".join(f"- {m['content']}" for m in memories)
+    return f"你了解以下关于用户的信息：\n{lines}"
+
 
 # ============================================
 #  交互界面（命令行对话）
 # ============================================
+
 if __name__ == "__main__":
     hook_on()
     store = ChromaStore()
+    memory = LongTermMemory(store.client, store.embed_func)
+
+    # ---------- 启动时加载长期记忆 ----------
+    loaded = memory.get_all_memories()
+    memory_context = build_memory_context(loaded)
+    if loaded:
+        print(f"📝 已加载 {len(loaded)} 条长期记忆")
+    # ---------------------------------------
+
     current_session_id = store.create_session(name="默认会话")
 
     print("🤖 KubeNeighbors 已就绪 (输入 '/quit' 退出)\n默认api接口位于0.0.0.0:8008\n")
@@ -26,15 +85,34 @@ if __name__ == "__main__":
 
         store.add_message(current_session_id, "user", user_input)
 
-        # 向量检索相关历史，注入上下文帮助 LLM 更好地回答
+        # 构建对话历史
         history = store.get_history(current_session_id)
+
+        # 向量检索相关历史片段
         hits = store.search_messages(user_input, top_k=3)
         if hits:
-            context = "\n".join([f"- {h['content']}" for h in hits])
+            context = "\n".join(f"- {h['content']}" for h in hits)
             history = [
-                {"role": "system", "content": f"以下是历史对话中与当前问题相关的内容，可供参考：\n{context}"}
+                {"role": "system",
+                 "content": f"以下是历史对话中与当前问题相关的内容，可供参考：\n{context}"}
+            ] + history
+
+        # 注入长期记忆（最高优先级上下文）
+        if memory_context:
+            history = [
+                {"role": "system", "content": memory_context}
             ] + history
 
         response = run_agent(history)
         store.add_message(current_session_id, "assistant", response)
         print(f"🤖 Agent: {response}\n")
+
+        # ---------- 提取并保存新记忆 ----------
+        new_facts = extract_memories(user_input, response)
+        for fact in new_facts:
+            content = fact.get("content", "").strip()
+            category = fact.get("category", "general")
+            if content:
+                memory.add_memory(content, category)
+                # 追加到 memory_context 中，下次对话立即可用
+                memory_context += f"\n- {content}"

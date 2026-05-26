@@ -43,3 +43,6 @@
 
 alertmanager告警数据json
  收到数据: {'receiver': 'agent-test', 'status': 'firing', 'alerts': [{'status': 'firing', 'labels': {'alertname': 'HighNodeCpu', 'instance': 'master2:9100', 'metric_type': 'aggregation', 'severity': 'warning'}, 'annotations': {'console': 'This is a Test', 'summary': 'High Node CPU for 1 hour'}, 'startsAt': '2026-05-22T07:23:01.092Z', 'endsAt': '0001-01-01T00:00:00Z', 'generatorURL': 'http://master1:9090/graph?g0.expr=instance%3Anode_cpu%3Aavg_rate1m+%3E+10&g0.tab=1', 'fingerprint': 'bd49c7ca27f88b29'}], 'groupLabels': {'alertname': 'HighNodeCpu'}, 'commonLabels': {'alertname': 'HighNodeCpu', 'instance': 'master2:9100', 'metric_type': 'aggregation', 'severity': 'warning'}, 'commonAnnotations': {'console': 'This is a Test', 'summary': 'High Node CPU for 1 hour'}, 'externalURL': 'http://master1:9093', 'version': '4', 'groupKey': '{}:{alertname="HighNodeCpu"}'}
+
+
+会话切换功能有问题

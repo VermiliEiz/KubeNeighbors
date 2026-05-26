@@ -76,6 +76,7 @@ class ChromaStore:
         )
 
         # 可读文本历史存放目录
+        self.embed_func = embed_func
         self.chat_history_dir = os.path.join(os.path.dirname(__file__), "chat_history")
         os.makedirs(self.chat_history_dir, exist_ok=True)
 
