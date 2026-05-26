@@ -3,9 +3,10 @@ import uuid
 
 
 class func_choice:
-    def __init__(self, store, current_session_id):
+    def __init__(self, store, current_session_id, memory=None):
         self.store = store
         self.current_session_id = current_session_id
+        self.memory = memory
 
     def menu(self):
         """功能菜单，返回更新后的当前 session_id"""
@@ -13,13 +14,32 @@ class func_choice:
             "功能选择",
             choices=[
                 questionary.Choice("会话管理", "session"),
+                questionary.Choice("长期记忆", "memory"),
                 questionary.Choice("webhook", "webhook"),
             ],
         ).ask()
 
         if select_function == "session":
             return self.session_manage()
+        elif select_function == "memory":
+            self.show_memories()
         return self.current_session_id
+
+    def show_memories(self):
+        """查看所有长期记忆"""
+        if not self.memory:
+            print("长期记忆功能未启用")
+            return
+        memories = self.memory.get_all_memories()
+        if not memories:
+            print("\n暂无长期记忆\n")
+            return
+        print(f"\n{'='*50}")
+        print(f"长期记忆（共 {len(memories)} 条）")
+        print(f"{'='*50}")
+        for i, m in enumerate(memories, 1):
+            print(f"\n{i}. [{m['category']}] {m['content']}")
+        print(f"\n{'='*50}\n")
 
     def _build_session_choices(self):
         """把 session 列表转成 questionary 选项"""

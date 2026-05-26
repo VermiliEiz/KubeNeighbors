@@ -89,7 +89,7 @@ if __name__ == "__main__":
         print(f"📝 已加载 {len(loaded)} 条长期记忆")
     # ---------------------------------------
 
-    current_session_id = store.create_session(name="默认会话")
+    current_session_id = store.create_session()
 
     print("🤖 KubeNeighbors 已就绪 (输入 '/quit' 退出)\n默认api接口位于0.0.0.0:8008\n")
     while True:
@@ -98,7 +98,7 @@ if __name__ == "__main__":
         if user_input.lower() == '/quit':
             break
         elif user_input.lower() == '/menu':
-            fc = function.func_choice(store, current_session_id)
+            fc = function.func_choice(store, current_session_id, memory=memory)
             current_session_id = fc.menu()
             continue
 
