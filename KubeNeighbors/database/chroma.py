@@ -75,15 +75,19 @@ class ChromaStore:
             embedding_function=embed_func,
         )
 
+        # 可读文本历史存放目录
+        self.chat_history_dir = os.path.join(os.path.dirname(__file__), "chat_history")
+        os.makedirs(self.chat_history_dir, exist_ok=True)
+
     # ==================== 会话管理 ====================
 
-    def create_session(self, session_id: str = None, name: str = None) -> str:
+    def create_session(self, name: str = None) -> str:
         """创建新会话，返回 session_id"""
-        sid = session_id or str(uuid.uuid4())
+        sid = str(uuid.uuid4())
         now = datetime.now().isoformat()
 
         self.sessions.add(
-            documents=[name or f"会话 {sid[:8]}"],
+            documents=[f"会话 {sid[:8]}"],
             metadatas=[{
                 "session_id": sid,
                 "name": name or f"会话 {sid[:8]}",
@@ -163,6 +167,8 @@ class ChromaStore:
             metadatas=[{"message_count": index + 1}],
         )
 
+        self._append_to_chat_file(session_id, role, content, now)
+
         return {
             "id": msg_id,
             "session_id": session_id,
@@ -171,6 +177,13 @@ class ChromaStore:
             "index": index,
             "timestamp": now,
         }
+
+    def _append_to_chat_file(self, session_id: str, role: str, content: str, timestamp: str):
+        """追加一条消息到可读的 .txt 聊天记录"""
+        filepath = os.path.join(self.chat_history_dir, f"{session_id}.txt")
+        role_tag = "你" if role == "user" else "Agent"
+        with open(filepath, "a", encoding="utf-8") as f:
+            f.write(f"\n[{timestamp[:19]}] {role_tag}:\n{content}\n")
 
     def get_history(self, session_id: str) -> list:
         """获取某个会话的完整对话历史（按 index 正序）"""
@@ -244,15 +257,5 @@ class ChromaStore:
             })
         return hits
 
-    # ==================== 工具方法 ====================
 
-    def get_collection_stats(self) -> dict:
-        """查看两个集合的状态，方便调试"""
-        sessions_data = self.sessions.get()
-        messages_data = self.messages.get()
-        return {
-            "sessions_count": len(sessions_data["ids"]),
-            "messages_count": len(messages_data["ids"]),
-            "persist_dir": self.persist_dir,
-        }
 

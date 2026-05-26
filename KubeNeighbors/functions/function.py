@@ -35,6 +35,7 @@ class func_choice:
             questionary.Choice(title="新建会话", value="new"),
             questionary.Choice(title="切换会话", value="switch"),
             questionary.Choice(title="删除会话", value="delete"),
+            questionary.Choice(title="查看会话历史", value="show_history")
         ]
         op = questionary.select("功能选择", choices=operation_list).ask()
 
@@ -62,6 +63,26 @@ class func_choice:
                 self.store.create_session(session_id=new_id, name="新会话")
                 print("当前会话已删除，已自动创建新会话")
                 return new_id
+            return self.current_session_id
+
+        elif op == "show_history":
+            choices = self._build_session_choices()
+            if not choices:
+                print("没有可用的会话")
+                return self.current_session_id
+            sid = questionary.select("选择要查看的会话", choices=choices).ask()
+            messages = self.store.get_history(sid)
+            if not messages:
+                print("该会话暂无消息")
+                return self.current_session_id
+            print(f"\n{'='*50}")
+            print(f"会话：{self.store.get_session(sid)['name']}")
+            print(f"{'='*50}")
+            for msg in messages:
+                role_tag = "👤 你" if msg["role"] == "user" else "🤖 Agent"
+                print(f"\n{role_tag} ({msg['timestamp'][:19]}):")
+                print(f"{msg['content']}")
+            print(f"\n{'='*50}\n")
             return self.current_session_id
 
         return self.current_session_id
