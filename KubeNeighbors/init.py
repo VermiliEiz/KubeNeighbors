@@ -16,6 +16,8 @@ model_list=[
 def agent_init():
     with open("config/config.json", 'r', encoding='utf-8') as f:
         api_keys = json.load(f)
+        select_model = None
+
         if not any([info["api-key"] for info in api_keys["models"].values()]):
             select_model=questionary.select(
                 "请选择模型",
@@ -27,4 +29,10 @@ def agent_init():
             with open("config/config.json", 'w', encoding='utf-8') as f:
                 json.dump(api_keys, f, ensure_ascii=False, indent=4)
 
-            return select_model
+        if not api_keys["embedding"]["api-key"]:
+            embedding_apikey=input("embedding模型支持阿里百炼text-embedding-v4,请输入apikey:")
+            api_keys["embedding"]["api-key"] = embedding_apikey
+            with open("config/config.json", 'w', encoding='utf-8') as f:
+                json.dump(api_keys, f, ensure_ascii=False, indent=4)
+
+        return select_model
