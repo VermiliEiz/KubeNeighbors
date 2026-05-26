@@ -1,6 +1,6 @@
 services:
   python-3.12:
-    image: python:3.12
+    image: python:3.12-slim
     ports:
       - "8008:8008"
     working_dir: /root/ops_agent
@@ -10,7 +10,7 @@ services:
       - pip-cache:/root/.cache/pip
     environment:
       - TZ=Asia/Shanghai
-    command: python main.py
+    command: tail -f /dev/null
 
 volumes:
   pip-cache:

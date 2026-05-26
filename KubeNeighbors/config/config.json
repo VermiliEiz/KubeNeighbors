@@ -3,7 +3,7 @@
     "models": {
         "deepseek-chat": {
             "url": "https://api.deepseek.com",
-            "api-key": "sk-f05deca75da6498381fcfc1670be0e9c"
+            "api-key": ""
         },
         "claude": {
             "url": "",
@@ -20,7 +20,7 @@
     },
     "embedding": {
         "url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
-        "api-key": "sk-d1fc163c757f45f79424ee6601f8faf1",
+        "api-key": "",
         "model": "text-embedding-v4"
     },
     "webhook": {
@@ -29,18 +29,18 @@
     },
     "ssh": {
         "hosts": {
-            "master1": {
-                "hostname": "192.168.153.161",
+            "node1": {
+                "hostname": "your_node_ip",
                 "port": 22,
                 "username": "root",
-                "password": "Zhc83592381~",
+                "password": "your_password",
                 "key_file": ""
             },
-            "master2": {
-                "hostname": "192.168.153.162",
+            "node2": {
+                "hostname": "your_node_ip",
                 "port": 22,
                 "username": "root",
-                "password": "Zhc83592381~",
+                "password": "your_password",
                 "key_file": ""
             }
         },
