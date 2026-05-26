@@ -3,10 +3,11 @@ import uuid
 
 
 class func_choice:
-    def __init__(self, store, current_session_id, memory=None):
+    def __init__(self, store, current_session_id, memory=None, knowledge=None):
         self.store = store
         self.current_session_id = current_session_id
         self.memory = memory
+        self.knowledge = knowledge
 
     def menu(self):
         """功能菜单，返回更新后的当前 session_id"""
@@ -15,6 +16,7 @@ class func_choice:
             choices=[
                 questionary.Choice("会话管理", "session"),
                 questionary.Choice("长期记忆", "memory"),
+                questionary.Choice("知识库", "knowledge"),
                 questionary.Choice("webhook", "webhook"),
             ],
         ).ask()
@@ -23,6 +25,8 @@ class func_choice:
             return self.session_manage()
         elif select_function == "memory":
             self.show_memories()
+        elif select_function == "knowledge":
+            self.knowledge_manage()
         return self.current_session_id
 
     def show_memories(self):
@@ -39,6 +43,74 @@ class func_choice:
         print(f"{'='*50}")
         for i, m in enumerate(memories, 1):
             print(f"\n{i}. [{m['category']}] {m['content']}")
+        print(f"\n{'='*50}\n")
+
+    def knowledge_manage(self):
+        """知识库管理入口"""
+        if not self.knowledge:
+            print("知识库功能未启用")
+            return
+
+        op = questionary.select(
+            "知识库管理",
+            choices=[
+                questionary.Choice("新增知识（从文件导入）", "add"),
+                questionary.Choice("查看知识库", "list"),
+                questionary.Choice("删除知识条目", "delete"),
+                questionary.Choice("清空知识库", "clear"),
+            ],
+        ).ask()
+
+        if op == "add":
+            file_path = questionary.text("请输入知识文件路径:").ask()
+            if not file_path:
+                return
+            try:
+                result = self.knowledge.add_file(file_path)
+                print(f"✅ 已导入 {result['added']} 条知识片段"
+                      f"（跳过 {result['skipped']} 条重复，共 {result['total_chunks']} 块）")
+            except Exception as e:
+                print(f"❌ 导入失败: {e}")
+
+        elif op == "list":
+            self.show_knowledge()
+
+        elif op == "delete":
+            items = self.knowledge.list_all()
+            if not items:
+                print("知识库为空")
+                return
+            choices = [
+                questionary.Choice(
+                    title=f"[{item['source']}] {item['content_preview'][:60]}",
+                    value=item["id"],
+                )
+                for item in items
+            ]
+            doc_id = questionary.select("选择要删除的知识条目", choices=choices).ask()
+            self.knowledge.delete(doc_id)
+            print("已删除")
+
+        elif op == "clear":
+            if questionary.confirm("确定清空所有知识库？").ask():
+                self.knowledge.clear_all()
+                print("知识库已清空")
+
+    def show_knowledge(self):
+        """查看所有知识条目"""
+        if not self.knowledge:
+            print("知识库功能未启用")
+            return
+        items = self.knowledge.list_all()
+        if not items:
+            print("\n知识库为空\n")
+            return
+        print(f"\n{'='*50}")
+        print(f"知识库（共 {len(items)} 条）")
+        print(f"{'='*50}")
+        for i, item in enumerate(items, 1):
+            print(f"\n{i}. [{item['source']}]")
+            print(f"   {item['content_preview']}")
         print(f"\n{'='*50}\n")
 
     def _build_session_choices(self):
